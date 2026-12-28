@@ -102,7 +102,7 @@
     <section id="hero-center" aria-label="Welcome text">
       <p class="hero-kicker">interactive portfolio</p>
       <h1 class="hero-title">Welcome to my portfolio</h1>
-      <p class="hero-subtitle">Explore projects, open source, skills, writing, experience, and contact links from the dock below.</p>
+      <p class="hero-subtitle">Explore projects, open source, skills, writing, books, experience, and contact links from the dock below.</p>
     </section>
 
     <div id="taskbar" role="toolbar" aria-label="Desktop taskbar">
@@ -136,6 +136,11 @@
         <span class="tooltip">Blogs</span>
       </button>
 
+      <button class="taskbar-btn" data-window="books-window" aria-label="Open books window">
+        <img class="dock-icon" src="https://unpkg.com/lucide-static@latest/icons/book-open.svg" alt="" aria-hidden="true">
+        <span class="tooltip">Books</span>
+      </button>
+
       <button class="taskbar-btn" id="dock-contact" data-window="contact-window" aria-label="Open quick links window">
         <img class="dock-icon" src="https://unpkg.com/lucide-static@latest/icons/link-2.svg" alt="" aria-hidden="true">
         <span class="tooltip">Quick Links</span>
@@ -147,7 +152,7 @@
     </div>
   </main>
 
-  <section class="window" id="about-window" style="width:700px;height:356px;left:180px;top:120px;">
+  <section class="window" id="about-window" style="width:640px;height:356px;left:180px;top:120px;">
     <header class="window-titlebar">
       <div class="window-controls">
         <button class="wc-btn wc-close" aria-label="Close"></button>
@@ -309,6 +314,30 @@
     </header>
     <div class="window-body">
       <div id="blogs-content"></div>
+      <div class="window-resize"></div>
+    </div>
+  </section>
+
+  <section class="window" id="books-window" style="width:640px;height:480px;left:360px;top:160px;">
+    <header class="window-titlebar">
+      <div class="window-controls">
+        <button class="wc-btn wc-close" aria-label="Close"></button>
+        <button class="wc-btn wc-min" aria-label="Minimize"></button>
+        <button class="wc-btn wc-max" aria-label="Maximize"></button>
+      </div>
+      <div class="window-title">
+        <span class="window-title-icon">
+          <img class="window-icon" src="https://unpkg.com/lucide-static@latest/icons/book-open.svg" alt="" aria-hidden="true">
+        </span>
+        Books
+      </div>
+      <div class="window-actions">
+        <button class="wa-btn wa-min" aria-label="Minimize window">—</button>
+        <button class="wa-btn wa-max" aria-label="Maximize window">▢</button>
+      </div>
+    </header>
+    <div class="window-body">
+      <div id="books-content"></div>
       <div class="window-resize"></div>
     </div>
   </section>

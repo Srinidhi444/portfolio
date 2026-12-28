@@ -1,7 +1,7 @@
 // ============================================================
 //  APP BOOTSTRAP
 // ============================================================
-import { profile, skills, experiences, projects, blogs, ossRepos, contributions } from '../data/profile.js';
+import { profile, skills, experiences, projects, blogs, ossRepos, contributions, books } from '../data/profile.js';
 import { initWallpaper } from './wallpaper.js';
 import { initCursor }    from './cursor.js';
 import { initDesktop, openWindow, updateDockState } from './desktop.js';
@@ -61,6 +61,7 @@ function renderDesktopIcons() {
     { icon: 'https://unpkg.com/lucide-static@latest/icons/zap.svg', label: 'Skills', window: 'skills-window', type: 'ui' },
     { icon: 'https://unpkg.com/lucide-static@latest/icons/briefcase-business.svg', label: 'Experience', window: 'experience-window', type: 'ui' },
     { icon: 'https://unpkg.com/lucide-static@latest/icons/file-pen-line.svg', label: 'Blogs', window: 'blogs-window', type: 'ui' },
+    { icon: 'https://unpkg.com/lucide-static@latest/icons/book-open.svg', label: 'Books', window: 'books-window', type: 'ui' },
     { icon: 'https://unpkg.com/lucide-static@latest/icons/link-2.svg', label: 'Quick Links', window: 'contact-window', type: 'ui' },
   ];
 
@@ -93,23 +94,15 @@ function renderAbout() {
   const el = document.getElementById('about-content');
   if (!el) return;
 
-  const statsHtml = (profile.stats || []).map(s => `
-    <div class="about-stat">
-      <span class="about-stat-value">${s.value}</span>
-      <span class="about-stat-label">${s.label}</span>
-    </div>
-  `).join('');
-
   el.innerHTML = `
     <div class="about-content">
       <div class="about-avatar-col">
-        <img class="about-avatar" src="${profile.avatar}" alt="${profile.name}" width="90" height="90" />
-        ${statsHtml ? `<div class="about-stats">${statsHtml}</div>` : ''}
+        <img class="about-avatar" src="${profile.avatar}" alt="${profile.name}" width="128" height="128" />
       </div>
       <div class="about-info">
         <h2>${profile.name}</h2>
         <div class="role">${profile.title}</div>
-        <p>${profile.tagline}</p>
+        ${profile.about.map(p => `<p>${p}</p>`).join('')}
         <div class="about-links">
           <a class="about-link" href="${profile.links.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a class="about-link" href="${profile.links.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
@@ -275,6 +268,27 @@ function renderBlogs() {
 }
 
 
+// ── Books window ──────────────────────────────────────────────
+function renderBooks() {
+  const el = document.getElementById('books-content');
+  if (!el) return;
+  el.innerHTML = `
+    <ul class="book-shelf">
+      ${books.map(b => `
+        <li class="book">
+          <div class="book-3d">
+            <img src="${b.cover}" alt="Cover of ${b.title}" width="381" height="500" />
+          </div>
+          <h3>${b.title}</h3>
+          <p>${b.author}</p>
+          <span class="book-status is-${b.status}">${b.status === 'completed' ? 'Completed' : 'Reading now'}</span>
+        </li>
+      `).join('')}
+    </ul>
+  `;
+}
+
+
 // ── Contact / Quick Links window ──────────────────────────────
 function renderContact() {
   const el = document.getElementById('contact-content');
@@ -436,6 +450,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderOpenSource();
   renderExperience();
   renderBlogs();
+  renderBooks();
   renderContact();
   initWallpaper('wallpaper-canvas');
   initCursor();

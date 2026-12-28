@@ -5,13 +5,11 @@
 export const profile = {
   name: "Srinidhi Kulkarni",
   title: "Backend & Distributed Systems Engineer",
-  tagline: "I build backend infrastructure in Go and TypeScript: a Raft-replicated key-value store, a PostgreSQL-backed job queue, a Redis rate limiter and an exchange matching engine. I also contribute to open source, including p5.js, Headlamp (Kubernetes SIGs), Nanocoder and Corsair.",
-  location: "Pune, Maharashtra, IN",
-  avatar: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=srinidhi&backgroundColor=0f0f0f",
-  stats: [
-    { label: "Experience", value: "6 mo" },
-    { label: "Location", value: "Pune, IN" },
+  about: [
+    "I love understanding how systems scale, and how they really work beneath the abstractions.",
+    "I contribute to open source from time to time, and I love reading engineering books."
   ],
+  avatar: "assets/avatar-luffy.jpg",
   links: {
     github:   "https://github.com/Srinidhi444",
     linkedin: "https://www.linkedin.com/in/srinidhi-kulkarni-1326a92b8/",
@@ -207,5 +205,21 @@ export const blogs = [
     desc: "Deep dive into order books, live matching flow, trade broadcasts, and backend architecture decisions.",
     date: "2026-06",
     url: "https://medium.com/@kulkarnisrinidhi85/building-a-low-latency-exchange-architecture-orderbook-and-real-time-trading-flow-dc46398d4fc5"
+  }
+];
+
+// status: "completed" | "reading"
+export const books = [
+  {
+    title: "Designing Data-Intensive Applications",
+    author: "Martin Kleppmann",
+    status: "completed",
+    cover: "assets/book-ddia.jpg"
+  },
+  {
+    title: "Database Internals",
+    author: "Alex Petrov",
+    status: "reading",
+    cover: "assets/book-dbi.jpg"
   }
 ];
