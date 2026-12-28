@@ -1,7 +1,7 @@
 // ============================================================
 //  APP BOOTSTRAP
 // ============================================================
-import { profile, skills, experiences, projects, blogs } from '../data/profile.js';
+import { profile, skills, experiences, projects, blogs, ossRepos, contributions } from '../data/profile.js';
 import { initWallpaper } from './wallpaper.js';
 import { initCursor }    from './cursor.js';
 import { initDesktop, openWindow, updateDockState } from './desktop.js';
@@ -57,6 +57,7 @@ function renderDesktopIcons() {
   const icons = [
     { icon: 'https://unpkg.com/lucide-static@latest/icons/user-round.svg', label: 'About Me', window: 'about-window', type: 'ui' },
     { icon: 'https://unpkg.com/lucide-static@latest/icons/folder-kanban.svg', label: 'Projects', window: 'projects-window', type: 'ui' },
+    { icon: 'https://unpkg.com/lucide-static@latest/icons/folder-git-2.svg', label: 'Open Source', window: 'oss-window', type: 'ui' },
     { icon: 'https://unpkg.com/lucide-static@latest/icons/zap.svg', label: 'Skills', window: 'skills-window', type: 'ui' },
     { icon: 'https://unpkg.com/lucide-static@latest/icons/briefcase-business.svg', label: 'Experience', window: 'experience-window', type: 'ui' },
     { icon: 'https://unpkg.com/lucide-static@latest/icons/file-pen-line.svg', label: 'Blogs', window: 'blogs-window', type: 'ui' },
@@ -108,11 +109,10 @@ function renderAbout() {
       <div class="about-info">
         <h2>${profile.name}</h2>
         <div class="role">${profile.title}</div>
-        <p>${profile.tagline} I enjoy thinking about system design, backend architecture, real-time systems, and building polished full-stack products from idea to deployment.</p>
+        <p>${profile.tagline}</p>
         <div class="about-links">
           <a class="about-link" href="${profile.links.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           <a class="about-link" href="${profile.links.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a class="about-link" href="mailto:${profile.links.email}">Email ↗</a>
         </div>
       </div>
     </div>
@@ -122,10 +122,11 @@ function renderAbout() {
 
 // ── Skills window ─────────────────────────────────────────────
 const SKILL_ICONS = {
+  "Go":           "go",
+  "TypeScript":   "typescript",
   "C++":          "cplusplus",
   "Python":       "python",
   "JavaScript":   "javascript",
-  "Solidity":     "solidity",
   "React.js":     "react",
   "Node.js":      "nodedotjs",
   "Express.js":   "express",
@@ -138,9 +139,7 @@ const SKILL_ICONS = {
   "Git":          "git",
   "GitHub":       "github",
   "Postman":      "postman",
-  "VS Code":      "visualstudiocode",
   "Docker":       "docker",
-  "Foundry":      "ethereum",
   "Streamlit":    "streamlit",
 };
 
@@ -170,6 +169,60 @@ function renderSkills() {
       `).join('')}
     </div>
   `;
+}
+
+
+// ── Open Source window ────────────────────────────────────────
+function renderOpenSource() {
+  const el = document.getElementById('oss-content');
+  if (!el) return;
+
+  const merged = contributions.filter(c => !c.status).length;
+  const repoKeys = Object.keys(ossRepos);
+  const count = key => contributions.filter(c => c.repo === key).length;
+
+  el.innerHTML = `
+    <div class="oss-head">
+      <p class="oss-summary"><strong>${merged}</strong> merged pull requests across <strong>${repoKeys.length}</strong> projects, most significant first.</p>
+      <div class="oss-filters" role="group" aria-label="Filter by project">
+        <button class="oss-filter" data-repo="all" aria-pressed="true">All ${contributions.length}</button>
+        ${repoKeys.map(k => `<button class="oss-filter" data-repo="${k}" aria-pressed="false">${ossRepos[k].label} ${count(k)}</button>`).join('')}
+      </div>
+    </div>
+    <ol class="oss-list">
+      ${contributions.map((c, i) => {
+        const repo = ossRepos[c.repo];
+        return `
+        <li data-repo="${c.repo}">
+          <a class="oss-card oss-${c.tier}" href="https://github.com/${repo.name}/pull/${c.pr}" target="_blank" rel="noopener noreferrer">
+            <span class="oss-rank">${String(i + 1).padStart(2, '0')}</span>
+            <span class="oss-body">
+              <span class="oss-meta">
+                <span class="oss-repo">${repo.name}</span>
+                <span>★ ${repo.stars}</span>
+                <span>#${c.pr}</span>
+              </span>
+              <span class="oss-title">${c.title}</span>
+              <span class="oss-desc">${c.desc}</span>
+            </span>
+            <span class="oss-side">
+              <span class="oss-kind">${c.kind}</span>
+              <span class="oss-status${c.status ? ' is-open' : ''}">${c.status ? 'Open draft' : 'Merged'}</span>
+              <span class="oss-diff"><span class="oss-add">+${c.add.toLocaleString('en-US')}</span> <span class="oss-del">−${c.del.toLocaleString('en-US')}</span></span>
+            </span>
+          </a>
+        </li>`;
+      }).join('')}
+    </ol>
+  `;
+
+  const filters = el.querySelectorAll('.oss-filter');
+  filters.forEach(btn => btn.addEventListener('click', () => {
+    filters.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    el.querySelectorAll('.oss-list > li').forEach(li => {
+      li.hidden = btn.dataset.repo !== 'all' && li.dataset.repo !== btn.dataset.repo;
+    });
+  }));
 }
 
 
@@ -254,7 +307,7 @@ function renderContact() {
     : 'https://cdn.simpleicons.org/medium/000000',
   label: 'Medium',
   href: profile.links.medium,
-  text: '@kulkarnisrinidhi85',
+  text: 'Read my articles',
   type: 'brand'
 },
     {
@@ -265,13 +318,6 @@ function renderContact() {
       href: profile.links.twitter,
       text: '@Srinidhi_kul',
       type: 'brand'
-    },
-    {
-      icon: 'https://unpkg.com/lucide-static@latest/icons/mail.svg',
-      label: 'Email',
-      href: `mailto:${profile.links.email}`,
-      text: profile.links.email,
-      type: 'ui-contact-icon'
     },
   ];
 
@@ -313,8 +359,8 @@ function initHeroTyping() {
 
   const phrases = [
     'Welcome to my portfolio',
-    'I build full-stack apps',
-    'Exploring Web3 & Solidity',
+    'I build distributed systems',
+    'Go, Raft, Redis & Postgres',
     'Let\'s create something great',
   ];
 
@@ -387,6 +433,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderDesktopIcons();
   renderAbout();
   renderSkills();
+  renderOpenSource();
   renderExperience();
   renderBlogs();
   renderContact();

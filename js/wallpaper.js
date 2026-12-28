@@ -5,14 +5,15 @@ export function initWallpaper(canvasId) {
   const canvas = document.getElementById(canvasId);
   const ctx    = canvas.getContext('2d');
   let W = 0, H = 0, t = 0;
-  let ripples = [];
   let stars   = [];
+  let noiseLayer = null; // paper texture, rendered once per size
 
   // ── Resize ────────────────────────────────────────────────
   function resize() {
     W = canvas.width  = window.innerWidth;
     H = canvas.height = window.innerHeight;
     buildStars();
+    noiseLayer = null;
   }
 
   // ── Star field (used in dark mode) ────────────────────────
@@ -27,17 +28,6 @@ export function initWallpaper(canvasId) {
       phase: Math.random() * Math.PI * 2,
     }));
   }
-
-  // ── Ripples ───────────────────────────────────────────────
-  function addRipple(x, y) {
-    ripples.push({ x, y, r: 1, a: 0.16, speed: 2.6 });
-    if (ripples.length > 18) ripples.shift();
-  }
-
-  document.addEventListener('mousemove', e => {
-    if (Math.random() < 0.22) addRipple(e.clientX, e.clientY);
-  });
-  document.addEventListener('mousedown', e => addRipple(e.clientX, e.clientY));
 
   // ── Theme detection ───────────────────────────────────────
   function isDark() {
@@ -55,16 +45,14 @@ export function initWallpaper(canvasId) {
   }
 
   function drawStars() {
+    ctx.fillStyle = '#ffffff';
     stars.forEach(s => {
-      const alpha = s.a * (0.7 + 0.3 * Math.sin(t * s.freq + s.phase));
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle   = '#ffffff';
+      ctx.globalAlpha = s.a * (0.7 + 0.3 * Math.sin(t * s.freq + s.phase));
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     });
+    ctx.globalAlpha = 1;
   }
 
   function drawGlowBlobs() {
@@ -119,27 +107,6 @@ export function initWallpaper(canvasId) {
     ctx.restore();
   }
 
-  function drawRipples(dark = true) {
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const rp = ripples[i];
-      rp.r += rp.speed;
-      rp.a *= 0.96;
-      if (rp.a < 0.01) { ripples.splice(i, 1); continue; }
-
-      const c = dark ? '255,255,255' : '0,0,0';
-      const grad = ctx.createRadialGradient(rp.x, rp.y, rp.r * 0.2, rp.x, rp.y, rp.r);
-      grad.addColorStop(0,   `rgba(${c},${rp.a * 0.20})`);
-      grad.addColorStop(0.5, `rgba(${c},${rp.a * 0.08})`);
-      grad.addColorStop(1,   `rgba(${c},0)`);
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.fill();
-
-      ctx.strokeStyle = `rgba(${c},${rp.a * 0.34})`;
-      ctx.lineWidth   = 0.8;
-      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r * 0.82, 0, Math.PI * 2); ctx.stroke();
-    }
-  }
-
   function vignette(dark = true) {
     const col = dark ? 'rgba(0,0,0,0.48)' : 'rgba(0,0,0,0.12)';
     const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.7);
@@ -160,21 +127,21 @@ export function initWallpaper(canvasId) {
   }
 
   function drawLightNoisePattern() {
-    // Subtle paper texture via tiny randomised dots
-    ctx.save();
-    ctx.globalAlpha = 0.018;
-    ctx.fillStyle = '#000000';
-    // Use a seeded-like approach with sin for cheap deterministic noise
-    const step = 3;
-    for (let x = 0; x < W; x += step) {
-      for (let y = 0; y < H; y += step) {
-        const v = Math.sin(x * 127.1 + y * 311.7) * 0.5 + 0.5;
-        if (v > 0.68) {
-          ctx.fillRect(x, y, 1, 1);
+    // Subtle paper texture. Expensive to build, so it is cached offscreen.
+    if (!noiseLayer) {
+      noiseLayer = document.createElement('canvas');
+      noiseLayer.width = W;
+      noiseLayer.height = H;
+      const nctx = noiseLayer.getContext('2d');
+      nctx.globalAlpha = 0.018;
+      const step = 3;
+      for (let x = 0; x < W; x += step) {
+        for (let y = 0; y < H; y += step) {
+          if (Math.sin(x * 127.1 + y * 311.7) * 0.5 + 0.5 > 0.68) nctx.fillRect(x, y, 1, 1);
         }
       }
     }
-    ctx.restore();
+    if (W && H) ctx.drawImage(noiseLayer, 0, 0);
   }
 
   function drawLightBlobs() {
@@ -198,16 +165,17 @@ export function initWallpaper(canvasId) {
     });
   }
 
-  // ── Noise layer performance guard ─────────────────────────
-  // Only re-draw the noise once per N frames since it's expensive
-  let lastNoiseDraw = -999;
-  const NOISE_INTERVAL = 90; // frames
-
   // ── Main loop ─────────────────────────────────────────────
-  let frameCount = 0;
-  function frame() {
-    t += 0.01;
-    frameCount++;
+  // The background drifts slowly, so ~30 fps is plenty and leaves
+  // the rest of the frame budget for the cursor and windows.
+  const FRAME_MS = 1000 / 30;
+  let last = -Infinity;
+  function frame(now = performance.now()) {
+    requestAnimationFrame(frame);
+    const elapsed = now - last;
+    if (elapsed < FRAME_MS - 4) return;
+    t += Math.min(elapsed, 100) * 0.0006;
+    last = now;
 
     if (isDark()) {
       drawDarkBase();
@@ -215,23 +183,15 @@ export function initWallpaper(canvasId) {
       drawVerticalBands(true);
       drawGrid(true);
       drawStars();
-      drawRipples(true);
       vignette(true);
     } else {
       drawLightBase();
-      // Noise is static-ish — only repaint occasionally
-      if (frameCount - lastNoiseDraw >= NOISE_INTERVAL) {
-        drawLightNoisePattern();
-        lastNoiseDraw = frameCount;
-      }
+      drawLightNoisePattern();
       drawLightBlobs();
       drawGrid(false);
       drawVerticalBands(false);
-      drawRipples(false);
       vignette(false);
     }
-
-    requestAnimationFrame(frame);
   }
 
   window.addEventListener('resize', resize);
