@@ -2,10 +2,12 @@
    COMPANION — Luffy chasing the cursor (see js/companion.js)
    ============================================================ */
 #companion {
+  --h: 100px;                       /* his running height; everything scales from it */
+  --w: calc(var(--h) * 209 / 220);  /* one frame of luffy-run.webp */
   position: fixed;
   left: 0; top: 0;
-  width: 58px; height: 69px;
-  margin: -35px 0 0 -29px;
+  width: var(--w); height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
   pointer-events: none;
   z-index: 99980;
   opacity: 0;
@@ -13,52 +15,36 @@
   will-change: transform;
 }
 #companion.is-visible { opacity: 1; }
-#companion svg {
-  width: 100%; height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 4px 5px rgba(0,0,0,0.35));
-}
-/* Thin light outline, so his black hair reads on the dark wallpaper */
-[data-theme="dark"] #companion svg {
-  filter: drop-shadow(0 0 0.8px rgba(255,255,255,0.85)) drop-shadow(0 0 0.8px rgba(255,255,255,0.6));
-}
+#companion .lf-flip { width: 100%; height: 100%; }
 
-#companion :is(.lf-body, .lf-head, .lf-leg, .lf-arm) { transform-box: view-box; }
-#companion .lf-body      { transform-origin: 32px 72px; animation: lf-breathe 2.4s ease-in-out infinite; }
-#companion .lf-head      { transform-origin: 33px 42px; }
-#companion .lf-leg-back  { transform-origin: 28px 56px; }
-#companion .lf-leg-front { transform-origin: 37px 56px; }
-#companion .lf-arm-back  { transform-origin: 25px 46px; }
-#companion .lf-arm-front { transform-origin: 40px 46px; }
-
-#companion .lf-eyes-shut,
-#companion .lf-snooze,
-#companion .lf-zzz { opacity: 0; }
-
-/* Running */
-#companion[data-state="run"] .lf-body      { animation: lf-bounce 0.19s ease-in-out infinite alternate; }
-#companion[data-state="run"] .lf-leg-front { animation: lf-stride 0.19s ease-in-out infinite alternate; }
-#companion[data-state="run"] .lf-leg-back  { animation: lf-stride 0.19s ease-in-out infinite alternate-reverse; }
-#companion[data-state="run"] .lf-arm-front { animation: lf-stride 0.19s ease-in-out infinite alternate-reverse; }
-#companion[data-state="run"] .lf-arm-back  { animation: lf-stride 0.19s ease-in-out infinite alternate; }
-
-/* Asleep */
-#companion[data-state="sleep"] .lf-head { transform: rotate(9deg) translateY(2px); transition: transform 600ms ease; }
-#companion[data-state="sleep"] :is(.lf-eyes-open, .lf-grin) { opacity: 0; }
-#companion[data-state="sleep"] :is(.lf-eyes-shut, .lf-snooze) { opacity: 1; }
-#companion .lf-zzz {
+.lf-run,
+.lf-sit {
   position: absolute;
-  right: -4px; top: -6px;
-  font: 700 16px var(--font-display);
-  color: var(--color-text);
+  inset: 0;
+  background-repeat: no-repeat;
 }
-#companion[data-state="sleep"] .lf-zzz { animation: lf-zzz 2.2s ease-out infinite; }
 
-@keyframes lf-breathe { 50% { transform: scaleY(0.975); } }
-@keyframes lf-bounce  { from { transform: rotate(7deg); } to { transform: rotate(7deg) translateY(-4px); } }
-@keyframes lf-stride  { from { transform: rotate(-42deg); } to { transform: rotate(42deg); } }
-@keyframes lf-zzz {
-  0%   { opacity: 0; transform: translate(0, 6px) scale(0.7); }
-  30%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(10px, -16px) scale(1.2); }
+/* 20-frame run cycle, laid out side by side */
+.lf-run {
+  background-image: url("../assets/luffy-run.webp");
+  background-size: 2000% 100%;
+  animation: lf-run 660ms steps(20) infinite paused;
+  visibility: hidden;
 }
+@keyframes lf-run { to { background-position-x: calc(var(--w) * -20); } }
+
+.lf-sit {
+  background-image: url("../assets/luffy-sit.webp");
+  background-size: auto 84%;
+  background-position: center bottom;
+  transform-origin: 50% 100%;
+  animation: lf-breathe 2.6s ease-in-out infinite;
+}
+@keyframes lf-breathe { 50% { transform: scaleY(0.98); } }
+
+#companion[data-state="run"] .lf-run { visibility: visible; animation-play-state: running; }
+#companion[data-state="run"] .lf-sit { visibility: hidden; }
+
+/* Faint light edge, so black hair and outlines read on the dark wallpaper */
+[data-theme="dark"] #companion .lf-flip { filter: drop-shadow(0 0 0.8px rgba(255,255,255,0.55)); }
+[data-theme="light"] #companion .lf-sit { filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25)); }
