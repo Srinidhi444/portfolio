@@ -4,10 +4,11 @@
 
 const CHANCE   = 0.35;    // odds of a laugh each time he arrives
 const COOLDOWN = 20000;   // ms of quiet after a laugh
-const VOLUME   = 1;       // 1 = as recorded
+const VOLUME   = 1.46;    // the recording is quiet, so lift it a little
 
-// Separate laughs inside assets/luffy-kid-laugh.mp3: [start, length] in seconds
-const CLIPS = [[0.74, 2.62], [1.52, 1.84], [2.76, 2.10]];
+// The part of assets/luffy-laugh.mp3 to play, in seconds
+const CLIP_START  = 0.40;
+const CLIP_LENGTH = 1.68;
 const STORE = 'luffy-sound';
 
 export function initLaugh(onLaugh) {
@@ -16,7 +17,7 @@ export function initLaugh(onLaugh) {
   try { enabled = localStorage.getItem(STORE) !== 'off'; } catch { /* storage blocked */ }
 
   let ctx = null, buffer = null, playing = null;
-  let quietUntil = 0, laughed = false, lastClip = -1;
+  let quietUntil = 0, laughed = false;
 
   // Browsers only allow sound after a click or key press, so nothing
   // is created or downloaded before then.
@@ -26,7 +27,7 @@ export function initLaugh(onLaugh) {
       ctx ??= new AudioContext();
       if (ctx.state === 'suspended') await ctx.resume();
       if (!buffer) {
-        const res = await fetch('./assets/luffy-kid-laugh.mp3');
+        const res = await fetch('./assets/luffy-laugh.mp3');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         buffer = await ctx.decodeAudioData(await res.arrayBuffer());
       }
@@ -45,23 +46,19 @@ export function initLaugh(onLaugh) {
 
   function play() {
     if (!enabled || !buffer || playing || document.hidden || ctx.state !== 'running') return;
-    let i;
-    do { i = Math.floor(Math.random() * CLIPS.length); } while (i === lastClip);
-    lastClip = i;
-    const [start, length] = CLIPS[i];
     const now = ctx.currentTime;
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, now);
     gain.gain.linearRampToValueAtTime(VOLUME, now + 0.02);
-    gain.gain.setValueAtTime(VOLUME, now + length - 0.08);
-    gain.gain.linearRampToValueAtTime(0, now + length);
+    gain.gain.setValueAtTime(VOLUME, now + CLIP_LENGTH - 0.08);
+    gain.gain.linearRampToValueAtTime(0, now + CLIP_LENGTH);
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.connect(gain).connect(ctx.destination);
     source.onended = () => { playing = null; onLaugh(false); };
-    source.start(now, start, length);
+    source.start(now, CLIP_START, CLIP_LENGTH);
     playing = source;
     laughed = true;
     quietUntil = performance.now() + COOLDOWN;

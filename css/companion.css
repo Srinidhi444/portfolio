@@ -2,12 +2,13 @@
    COMPANION — Luffy chasing the cursor (see js/companion.js)
    ============================================================ */
 #companion {
-  --h: 100px;                       /* his running height; everything scales from it */
-  --w: calc(var(--h) * 209 / 220);  /* one frame of luffy-run.webp */
+  --h: 100px;                               /* overall size; sitting is 84% of this */
+  --run-h: 66px;                            /* height while running */
+  --run-w: calc(var(--run-h) * 209 / 220);  /* one frame of luffy-run.webp */
   position: fixed;
   left: 0; top: 0;
-  width: var(--w); height: var(--h);
-  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  width: var(--h); height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--h) / -2);
   pointer-events: none;
   z-index: 99980;
   opacity: 0;
@@ -26,12 +27,15 @@
 
 /* 20-frame run cycle, laid out side by side */
 .lf-run {
+  inset: auto auto 0 calc(50% - var(--run-w) / 2);
+  width: var(--run-w);
+  height: var(--run-h);
   background-image: url("../assets/luffy-run.webp");
   background-size: 2000% 100%;
   animation: lf-run 660ms steps(20) infinite paused;
   visibility: hidden;
 }
-@keyframes lf-run { to { background-position-x: calc(var(--w) * -20); } }
+@keyframes lf-run { to { background-position-x: calc(var(--run-w) * -20); } }
 
 .lf-sit {
   background-image: url("../assets/luffy-sit.webp");
