@@ -4,10 +4,10 @@
 
 const CHANCE   = 0.35;    // odds of a laugh each time he arrives
 const COOLDOWN = 20000;   // ms of quiet after a laugh
-const VOLUME   = 1.6;     // the recording is quiet; 1.6 is still gentle
+const VOLUME   = 1;       // 1 = as recorded
 
-// Separate laughs inside assets/luffy-laugh.mp3: [start, length] in seconds
-const CLIPS = [[0.40, 1.68], [2.38, 2.22], [4.70, 1.82]];
+// Separate laughs inside assets/luffy-kid-laugh.mp3: [start, length] in seconds
+const CLIPS = [[0.74, 2.62], [1.52, 1.84], [2.76, 2.10]];
 const STORE = 'luffy-sound';
 
 export function initLaugh(onLaugh) {
@@ -26,7 +26,7 @@ export function initLaugh(onLaugh) {
       ctx ??= new AudioContext();
       if (ctx.state === 'suspended') await ctx.resume();
       if (!buffer) {
-        const res = await fetch('./assets/luffy-laugh.mp3');
+        const res = await fetch('./assets/luffy-kid-laugh.mp3');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         buffer = await ctx.decodeAudioData(await res.arrayBuffer());
       }
