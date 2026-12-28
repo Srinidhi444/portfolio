@@ -1,26 +1,22 @@
 // ============================================================
-//  CUSTOM CURSOR — zero-lag pointer, gliding ring, click ripples
+//  CUSTOM CURSOR — zero-lag pointer and click ripples
 // ============================================================
 
 const INTERACTIVE = 'button, a, .desktop-icon, .taskbar-btn, .window-titlebar, .cdot, [data-hover]';
 
 export function initCursor() {
   const pointer = document.getElementById('cursor-pointer');
-  const ring    = document.getElementById('cursor-ring');
   const canvas  = document.getElementById('ripple-canvas');
 
   // Touch devices keep their native behaviour
-  if (!pointer || !ring || !canvas || !window.matchMedia('(any-pointer: fine)').matches) return;
+  if (!pointer || !canvas || !window.matchMedia('(any-pointer: fine)').matches) return;
 
   const root    = document.documentElement;
   const ctx     = canvas.getContext('2d');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   root.classList.add('custom-cursor');
 
-  let mx = 0, my = 0;               // real pointer position
-  let rx = 0, ry = 0;               // ring position
-  let scale = 1, targetScale = 1;
-  let seen = false, hovering = false, pressed = false;
+  let seen = false, hovering = false;
   let raf = 0, last = 0;
   let lastRippleX = 0, lastRippleY = 0;
   let accent = '#fff';
@@ -48,23 +44,19 @@ export function initCursor() {
     raf = requestAnimationFrame(frame);
   }
 
-  function updateScale() {
-    targetScale = pressed ? 0.7 : hovering ? 1.55 : 1;
-    wake();
-  }
-
   function addRipple(x, y, maxR, alpha) {
     if (reduced.matches) return;
     ripples.push({ x, y, r: 1, maxR, alpha });
+    wake();
   }
 
   document.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
-    mx = e.clientX; my = e.clientY;
+    const mx = e.clientX, my = e.clientY;
     if (!seen) {
       seen = true;
-      rx = lastRippleX = mx;
-      ry = lastRippleY = my;
+      lastRippleX = mx;
+      lastRippleY = my;
       root.classList.add('cursor-visible');
     }
     // The arrow is placed directly on the event, so it never trails the hand
@@ -74,23 +66,16 @@ export function initCursor() {
       lastRippleX = mx; lastRippleY = my;
       addRipple(mx, my, 16, 0.22);
     }
-    wake();
   }, { passive: true });
 
   document.addEventListener('pointerdown', e => {
     if (e.pointerType === 'touch') return;
-    pressed = true;
     addRipple(e.clientX, e.clientY, 60, 0.6);
     addRipple(e.clientX, e.clientY, 30, 0.4);
-    updateScale();
   });
-  const release = () => { pressed = false; updateScale(); };
-  document.addEventListener('pointerup', release);
-  document.addEventListener('pointercancel', release);
-
   document.addEventListener('mouseover', e => {
     const next = !!e.target.closest?.(INTERACTIVE);
-    if (next !== hovering) { hovering = next; updateScale(); }
+    if (next !== hovering) { hovering = next; root.classList.toggle('cursor-hover', next); }
   });
 
   root.addEventListener('mouseleave', () => root.classList.remove('cursor-visible'));
@@ -117,24 +102,8 @@ export function initCursor() {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
 
-    // Time-based easing: feels the same at 60, 120 or 144 Hz
-    const follow = reduced.matches ? 1 : 1 - Math.exp(-16 * dt);
-    const dx = mx - rx, dy = my - ry;
-    rx += dx * follow;
-    ry += dy * follow;
-    scale += (targetScale - scale) * (reduced.matches ? 1 : 1 - Math.exp(-18 * dt));
-
-    // Stretch the ring along its direction of travel
-    const stretch = reduced.matches ? 0 : Math.min(Math.hypot(dx, dy) / 220, 0.4);
-    const angle = Math.atan2(dy, dx);
-    ring.style.transform =
-      `translate3d(${rx}px, ${ry}px, 0) rotate(${angle}rad) ` +
-      `scale(${scale * (1 + stretch)}, ${scale * (1 - stretch * 0.6)})`;
-
     drawRipples(dt);
 
-    // Sleep once everything has settled
-    const moving = Math.hypot(mx - rx, my - ry) > 0.1 || Math.abs(targetScale - scale) > 0.002;
-    raf = moving || ripples.length ? requestAnimationFrame(frame) : 0;
+    raf = ripples.length ? requestAnimationFrame(frame) : 0; // sleep when idle
   }
 }
