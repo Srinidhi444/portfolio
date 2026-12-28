@@ -42,6 +42,10 @@
 }
 @keyframes lf-breathe { 50% { transform: scaleY(0.98); } }
 
+/* Shoulders shake while he laughs */
+#companion.is-laughing .lf-sit { animation: lf-laugh 0.21s ease-in-out infinite; }
+@keyframes lf-laugh { 50% { transform: translateY(-3px) rotate(-2deg) scaleY(1.02); } }
+
 #companion[data-state="run"] .lf-run { visibility: visible; animation-play-state: running; }
 #companion[data-state="run"] .lf-sit { visibility: hidden; }
 

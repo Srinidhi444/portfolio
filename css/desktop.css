@@ -188,6 +188,11 @@
   color: var(--color-text-muted);
 }
 
+/* ---------- Sound toggle ---------- */
+#sound-toggle[hidden],
+#sound-toggle[aria-pressed="true"]  .sound-off,
+#sound-toggle[aria-pressed="false"] .sound-on { display: none; }
+
 /* ---------- Theme Toggle Pill ---------- */
 #theme-toggle {
   width: 44px;

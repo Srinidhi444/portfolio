@@ -99,7 +99,7 @@ export function initCursor() {
   }
 
   function frame(now) {
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05); // a frame can be stamped before the event that woke it
     last = now;
 
     drawRipples(dt);
