@@ -9,7 +9,7 @@ export const profile = {
     "I love understanding how systems scale, and how they really work beneath the abstractions.",
     "I contribute to open source from time to time, and I love reading engineering books."
   ],
-  avatar: "assets/avatar-luffy.jpg",
+  avatar: "assets/luffy.jpg",
   links: {
     github:   "https://github.com/Srinidhi444",
     linkedin: "https://www.linkedin.com/in/srinidhi-kulkarni-1326a92b8/",
