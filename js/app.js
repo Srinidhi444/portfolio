@@ -4,7 +4,6 @@
 import { profile, skills, experiences, projects, blogs, ossRepos, contributions, books } from '../data/profile.js';
 import { initWallpaper } from './wallpaper.js';
 import { initCursor }    from './cursor.js';
-import { initCompanion } from './companion.js';
 import { initDesktop, openWindow, updateDockState } from './desktop.js';
 import { initCarousel }  from './carousel.js';
 
@@ -455,7 +454,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderContact();
   initWallpaper('wallpaper-canvas');
   initCursor();
-  initCompanion();
   initDesktop();
   initTaskbarA11y();
   initHeroTyping();

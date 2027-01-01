@@ -59,8 +59,7 @@ export const projects = [
     desc: "A replicated key-value store with leader election, log replication, quorum commits, linearizable reads and a checksummed write-ahead log. No external consensus library.",
     github: "https://github.com/Srinidhi444/Distributed-KV-Store",
     demo: { enabled: false, url: "" },
-    image: "assets/project-kv-store.jpg",
-    credit: { text: "Victor Grigas · CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:Wikimedia_Foundation_Servers-8055_22.jpg" },
+    image: "assets/project-kv-store.png",
     accent: "#4aa8ff",
     emblem: "raft"
   },
@@ -71,8 +70,7 @@ export const projects = [
     desc: "A PostgreSQL-backed queue with atomic job claiming, leases and heartbeats, exponential-backoff retries, crash recovery and a replayable dead letter queue.",
     github: "https://github.com/Srinidhi444/Reliable-Job-Queue",
     demo: { enabled: false, url: "" },
-    image: "assets/project-job-queue.jpg",
-    credit: { text: "Nicolas Lannuzel · CC BY-SA 2.0", url: "https://commons.wikimedia.org/wiki/File:Tanjong_Pagar_container_terminal_from_Asia_Square._(13947299293).jpg" },
+    image: "assets/project-job-queue.png",
     accent: "#ffa14a",
     emblem: "queue"
   },
@@ -83,8 +81,7 @@ export const projects = [
     desc: "A token bucket that runs as one atomic Redis Lua script, so every server instance shares the same limits without locks. Ships as Express middleware on npm.",
     github: "https://github.com/Srinidhi444/Rate-limiter-Service",
     demo: { enabled: true, label: "npm ↗", url: "https://www.npmjs.com/package/@srinidhi-kulkarni/rate-limiter" },
-    image: "assets/project-rate-limiter.jpg",
-    credit: { text: "Norbert Nagel · CC BY-SA 3.0", url: "https://commons.wikimedia.org/wiki/File:A5_with_Frankfurt_airport_on_the_horizon_-_Autobahn_A5_mit_Flughafen_Frankfurt_am_Horizont_-_02.jpg" },
+    image: "assets/project-rate-limiter.png",
     accent: "#ff5d6c",
     emblem: "bucket"
   }
